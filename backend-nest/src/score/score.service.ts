@@ -1,35 +1,46 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { Pool } from 'pg';
+import { DATABASE_POOL } from '../database/database.module';
 import type { RequestUser } from '../common/request-user';
-
-export type ScoreEvent = {
-  id: string;
-  userId: string;
-  action: string;
-  points: number;
-  createdAt: string;
-};
 
 @Injectable()
 export class ScoreService {
-  private readonly events: ScoreEvent[] = [];
+  constructor(@Inject(DATABASE_POOL) private readonly db: Pool) {}
 
-  summaryFor(user: RequestUser) {
-    const events = this.events.filter((event) => event.userId === user.id);
+  async summaryFor(user: RequestUser) {
+    const [totalsResult, eventsResult] = await Promise.all([
+      this.db.query(
+        `SELECT COALESCE(SUM(points), 0) AS total FROM score_events WHERE user_id = $1`,
+        [user.id],
+      ),
+      this.db.query(
+        `SELECT id, action, entity_id AS "entityId", points, created_at AS "createdAt"
+         FROM score_events WHERE user_id = $1 ORDER BY created_at DESC LIMIT 50`,
+        [user.id],
+      ),
+    ]);
     return {
-      total: events.reduce((sum, event) => sum + event.points, 0),
-      events: events.map(({ userId: _userId, ...event }) => event),
+      total: Number(totalsResult.rows[0].total),
+      events: eventsResult.rows,
     };
   }
 
-  award(user: RequestUser, action: string, points: number) {
-    const event: ScoreEvent = {
-      id: `score_${Date.now()}_${Math.random().toString(16).slice(2)}`,
-      userId: user.id,
-      action,
-      points,
-      createdAt: new Date().toISOString(),
+  async award(user: RequestUser, action: string, entityId: string, points: number) {
+    const trimmedAction = action.trim();
+    const trimmedEntityId = entityId.trim();
+    if (!trimmedAction || !trimmedEntityId) {
+      return { awarded: false, event: null };
+    }
+    const { rows } = await this.db.query(
+      `INSERT INTO score_events (user_id, action, entity_id, points)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (user_id, action, entity_id) DO NOTHING
+       RETURNING id, action, entity_id AS "entityId", points, created_at AS "createdAt"`,
+      [user.id, trimmedAction, trimmedEntityId, points],
+    );
+    return {
+      awarded: rows.length > 0,
+      event: rows[0] ?? null,
     };
-    this.events.unshift(event);
-    return event;
   }
 }

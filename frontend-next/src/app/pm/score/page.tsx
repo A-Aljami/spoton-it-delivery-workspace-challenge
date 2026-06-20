@@ -16,8 +16,8 @@ export default function ScorePage() {
       <div className="page-header">
         <div>
           <div className="eyebrow">Score System</div>
-          <h1>Engineering action score</h1>
-          <p>Starter score page. Interns should integrate score events into useful workspace actions.</p>
+          <h1>Engineering Score</h1>
+          <p>Points earned from workflow actions: creating items, moving to QA, completing checks, and deploying releases.</p>
         </div>
       </div>
       {error ? <div className="card error">{error}</div> : null}
