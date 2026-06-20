@@ -108,7 +108,7 @@ After fixes, told Claude to self-review again. Found 3 more:
 **Caught Claude forgetting to update docs.** "u forgot the AI_USAGE and the DECISIONS i told u to fill it everytime i got errors on u dont forget that." Claude then updated all docs.
 
 ### Related Commit
-(pending)
+9e7b390
 
 ---
 
@@ -140,7 +140,7 @@ Claude built the complete backend and frontend with 15 integration tests. Full e
 Claude's self-review found 3 issues (updateWorkItem missing QA counts, no duplicate version handling, N+1 queries). 15/15 tests pass. Both builds clean.
 
 ### Related Commit
-(pending)
+9e7b390
 
 ---
 
@@ -174,7 +174,7 @@ Test the full application in the browser after Docker was started.
 All reported to Claude for fixing.
 
 ### Related Commit
-(pending)
+9e7b390
 
 ---
 
@@ -202,7 +202,7 @@ Claude rewrote `globals.css` with compact `.btn` system, colored status badges, 
 All bugs from browser testing fixed. Verified builds pass.
 
 ### Related Commit
-(pending)
+9e7b390
 
 ---
 
@@ -229,7 +229,7 @@ Found 13 issues across backend and frontend. All fixed. Added 13 new tests (28 t
 Reviewed all 13 issues reported by Claude. Confirmed fixes. 28/28 tests pass.
 
 ### Related Commit
-(pending)
+9e7b390
 
 ---
 
@@ -254,7 +254,7 @@ Made `expectedResult`, `actualResult`, `tester` required in `CreateQaCheckDto` w
 31/31 tests pass. Both builds clean. Type safety confirmed: `@IsString()` rejects numbers, `@IsInt()` rejects strings, `@IsDateString()` rejects non-ISO, `@IsIn()` rejects invalid enum values.
 
 ### Related Commit
-(pending)
+9e7b390
 
 ---
 
@@ -280,4 +280,4 @@ Added `validateDateNotInPast()` helper in service — uses timezone-safe local m
 34/34 tests pass. Both builds clean.
 
 ### Related Commit
-(pending)
+9e7b390
